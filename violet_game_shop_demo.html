@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b1c"><title>Violet Game Shop</title>
+<style>
+:root{--bg:#0c0913;--panel:#171124;--panel2:#211632;--purple:#a855f7;--pink:#d946ef;--text:#f7f1ff;--muted:#b9abc9;--line:#352447}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#28133d 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,Arial}
+header{position:sticky;top:0;background:#100b1cee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.5px;color:#d8a7ff;font-size:19px}.wrap{max-width:1000px;margin:auto;padding:18px 14px 80px}
+.hero{padding:24px 20px;border:1px solid #583477;border-radius:20px;background:linear-gradient(135deg,#28123d,#151020 70%);margin:12px 0 20px}
+h1{font-size:27px;margin:0 0 8px}.muted{color:var(--muted)}button,.btn{border:0;border-radius:11px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;padding:11px 14px;font-weight:750;cursor:pointer}
+button.secondary{background:#2b203a;border:1px solid #59416f}button.danger{background:#7f1d35}.tabs{display:flex;gap:8px;overflow:auto;margin:16px 0}.tabs button{white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px}.pic{height:100px;border-radius:12px;background:linear-gradient(135deg,#3b1c5a,#171124);display:grid;place-items:center;font-size:36px;margin-bottom:10px}
+.price{color:#e5b8ff;font-size:18px;font-weight:850}.card h3{margin:4px 0 6px;font-size:16px}.card p{margin:4px 0 12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+input,select,textarea{width:100%;background:#100b19;color:white;border:1px solid #49345e;border-radius:10px;padding:12px;margin:5px 0 12px;font:inherit}
+label{color:var(--muted);font-size:13px}.hidden{display:none!important}.section{margin-top:22px}.section h2{font-size:20px}.small{font-size:12px;color:var(--muted)}.order{border-bottom:1px solid var(--line);padding:12px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap}.notice{background:#241a32;border:1px solid #5b3b78;padding:12px;border-radius:12px;color:#e5d5f5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+@media(min-width:700px){.hero{padding:34px}.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="brand">✦ VIOLET GAME SHOP</div><button class="secondary" onclick="show('account')">Tài khoản / Đơn hàng</button></header>
+<main class="wrap">
+<section class="hero"><div class="small">DIGITAL GOODS • CLOUD PHONE • GAME ITEMS</div><h1>Chơi game theo cách của bạn.</h1><p class="muted">Cloud Phone, Robux và vật phẩm game — đặt hàng nhanh, hỗ trợ qua Zalo.</p><button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Khám phá sản phẩm</button></section>
+<div class="notice">Bản demo miễn phí: sản phẩm và đơn hàng được lưu trên trình duyệt của thiết bị này. Chưa có máy chủ, đăng nhập thật hoặc thanh toán tự động.</div>
+<div class="tabs"><button onclick="show('shop')">Cửa hàng</button><button class="secondary" onclick="show('account')">Đơn hàng của tôi</button><button class="secondary" onclick="show('admin')">Quản lý shop</button></div>
+<section id="shop">
+<div class="row between"><h2 id="products">Sản phẩm nổi bật</h2><select id="filter" style="width:auto" onchange="render()"><option value="all">Tất cả</option><option>Cloud Phone</option><option>Robux</option><option>Vật phẩm game</option><option>Dịch vụ game</option></select></div>
+<div class="grid" id="productGrid"></div>
+</section>
+<section id="account" class="section hidden"><h2>Đơn hàng của tôi</h2><label>Tên hoặc mã đơn hàng</label><input id="customerLookup" placeholder="Nhập tên bạn dùng khi đặt hàng"><button onclick="myOrders()">Tìm đơn hàng</button><div id="myOrderList"></div></section>
+<section id="admin" class="section hidden"><h2>Quản lý sản phẩm</h2><div class="notice">Mật khẩu quản trị demo mặc định: <b>admin123</b>. Hãy đổi trong mã nguồn trước khi chia sẻ; đây không phải bảo mật thực sự.</div>
+<label>Mật khẩu quản trị</label><input id="adminPass" type="password" placeholder="admin123"><button onclick="unlock()">Mở quản lý</button>
+<div id="adminArea" class="hidden">
+<h3>Thêm / sửa sản phẩm</h3><input id="editId" type="hidden"><label>Tên sản phẩm</label><input id="pName" placeholder="Ví dụ: Cloud Phone 30 ngày"><label>Danh mục</label><select id="pCat"><option>Cloud Phone</option><option>Robux</option><option>Vật phẩm game</option><option>Dịch vụ game</option></select><label>Giá (VNĐ)</label><input id="pPrice" type="number" placeholder="50000"><label>Mô tả</label><textarea id="pDesc" placeholder="Thông tin gói, thời hạn, điều kiện..."></textarea><div class="row"><button onclick="saveProduct()">Lưu sản phẩm</button><button class="secondary" onclick="clearForm()">Làm mới</button></div><div id="adminProducts"></div>
+<h3>Cài đặt nhận đơn</h3><label>Link Zalo OA / link chat Zalo</label><input id="zalo" placeholder="https://zalo.me/..."><button onclick="saveSettings()">Lưu link Zalo</button>
+</div></section>
+<footer>Violet Game Shop • Mẫu giao diện thử nghiệm</footer>
+</main>
+<script>
+const starter=[
+{id:1,name:"Cloud Phone 7 ngày",cat:"Cloud Phone",price:35000,desc:"Gói dùng thử — vui lòng xác nhận cấu hình trước khi mua."},
+{id:2,name:"Cloud Phone 30 ngày",cat:"Cloud Phone",price:99000,desc:"Gói 30 ngày — thông tin máy chủ sẽ được xác nhận khi đặt."},
+{id:3,name:"Robux",cat:"Robux",price:50000,desc:"Mô tả số lượng và phương thức giao dịch sẽ được shop xác nhận."},
+{id:4,name:"Vật phẩm game",cat:"Vật phẩm game",price:30000,desc:"Ghi rõ tên game và vật phẩm mong muốn khi đặt."}
+];
+let products=JSON.parse(localStorage.getItem('vgs_products')||'null')||starter;
+let orders=JSON.parse(localStorage.getItem('vgs_orders')||'[]');
+let settings=JSON.parse(localStorage.getItem('vgs_settings')||'{}');
+function persist(){localStorage.setItem('vgs_products',JSON.stringify(products));localStorage.setItem('vgs_orders',JSON.stringify(orders))}
+function money(n){return Number(n).toLocaleString('vi-VN')+'đ'}
+function render(){let f=document.getElementById('filter').value;let list=products.filter(p=>f==='all'||p.cat===f);document.getElementById('productGrid').innerHTML=list.map(p=>`<article class="card"><div class="pic">${p.cat==='Cloud Phone'?'☁️':p.cat==='Robux'?'🪙':p.cat==='Vật phẩm game'?'🎮':'⚡'}</div><h3>${esc(p.name)}</h3><p class="small">${esc(p.desc||'')}</p><div class="row between"><span class="price">${money(p.price)}</span><button onclick="buy(${p.id})">Đặt mua</button></div></article>`).join('')||'<p>Chưa có sản phẩm.</p>';renderAdmin()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){['shop','account','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='admin')renderAdmin()}
+function buy(id){let p=products.find(x=>x.id===id);let name=prompt('Tên người đặt hàng:');if(!name)return;let contact=prompt('Số điện thoại hoặc Zalo:');if(!contact)return;let note=prompt('Ghi chú (tài khoản game / server / gói cần mua):')||'';let o={code:'VG'+Date.now().toString().slice(-8),name,contact,note,product:p.name,price:p.price,status:'Chờ xác nhận',date:new Date().toLocaleString('vi-VN')};orders.unshift(o);persist();let msg=`ĐẶT HÀNG ${o.code}%0A${p.name}%0A${money(p.price)}%0ATên: ${name}%0ALiên hệ: ${contact}%0AGhi chú: ${note}`;let link=settings.zalo||'';if(link){window.open(link+(link.includes('?')?'&':'?')+'text='+msg,'_blank')}else alert('Đã tạo đơn '+o.code+'. Shop chưa cài link Zalo.');}
+function myOrders(){let q=document.getElementById('customerLookup').value.trim().toLowerCase();let found=orders.filter(o=>o.name.toLowerCase()===q||o.code.toLowerCase()===q);document.getElementById('myOrderList').innerHTML=found.map(o=>`<div class="order"><b>${esc(o.code)} — ${esc(o.product)}</b><p>${money(o.price)} • ${esc(o.status)}</p><p class="small">${esc(o.date)}</p></div>`).join('')||'<p>Không tìm thấy đơn. Hãy nhập đúng tên hoặc mã đơn.</p>'}
+function unlock(){if(document.getElementById('adminPass').value==='admin123'){document.getElementById('adminArea').classList.remove('hidden')}else alert('Sai mật khẩu')}
+function saveProduct(){let id=Number(document.getElementById('editId').value);let p={id:id||Date.now(),name:document.getElementById('pName').value.trim(),cat:document.getElementById('pCat').value,price:Number(document.getElementById('pPrice').value),desc:document.getElementById('pDesc').value.trim()};if(!p.name||!p.price){alert('Nhập tên và giá hợp lệ');return}if(id)products=products.map(x=>x.id===id?p:x);else products.push(p);persist();clearForm();render()}
+function editProduct(id){let p=products.find(x=>x.id===id);document.getElementById('editId').value=p.id;document.getElementById('pName').value=p.name;document.getElementById('pCat').value=p.cat;document.getElementById('pPrice').value=p.price;document.getElementById('pDesc').value=p.desc}
+function deleteProduct(id){if(confirm('Xóa sản phẩm này?')){products=products.filter(x=>x.id!==id);persist();render()}}
+function clearForm(){['editId','pName','pPrice','pDesc'].forEach(x=>document.getElementById(x).value='')}
+function renderAdmin(){let el=document.getElementById('adminProducts');if(el)el.innerHTML=products.map(p=>`<div class="order row between"><span>${esc(p.name)} — ${money(p.price)}</span><span><button class="secondary" onclick="editProduct(${p.id})">Sửa</button> <button class="danger" onclick="deleteProduct(${p.id})">Xóa</button></span></div>`).join('')}
+function saveSettings(){settings.zalo=document.getElementById('zalo').value.trim();localStorage.setItem('vgs_settings',JSON.stringify(settings));alert('Đã lưu trên thiết bị này')}
+render();
+</script></body></html>
